@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+{% block title %}Portfolio{% endblock %}
+{% block content %}
+
+<section class="card">
+  <h2>Your portfolio</h2>
+  {% if updated_at %}<p class="muted">Last updated {{ updated_at.replace("T", " ")[:16] }} UTC. Prices shown are from the most recent analysis run.</p>{% endif %}
+
+  {% if holdings %}
+  <table>
+    <thead>
+      <tr><th>Ticker</th><th>Name</th><th class="num">Quantity</th><th class="num">Avg price</th>
+          <th class="num">Last price</th><th class="num">Value (£ est.)</th><th class="num">Quant pct</th><th>Notes</th><th></th></tr>
+    </thead>
+    <tbody>
+    {% for h in holdings %}
+      {% set p = prices.get(h.ticker) %}
+      <tr>
+        <td class="ticker">{{ h.ticker }}</td>
+        <td>{{ p.name if p else "" }}</td>
+        <td class="num">{{ h.quantity }}</td>
+        <td class="num">{{ h.avg_price if h.avg_price is not none else "—" }}</td>
+        <td class="num">{{ p.last_price if p and p.last_price is not none else "—" }}</td>
+        <td class="num">{% if p and p.value_gbp_est is not none %}£{{ "{:,.2f}".format(p.value_gbp_est) }}{% else %}—{% endif %}</td>
+        <td class="num">{{ p.percentile if p and p.percentile is not none else "—" }}</td>
+        <td>{{ h.notes }}</td>
+        <td>
+          <form method="post" action="/portfolio/delete/{{ h.id }}" onsubmit="return confirm('Remove {{ h.ticker }} from the portfolio?');">
+            <button class="btn danger small" type="submit">Remove</button>
+          </form>
+        </td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  <p class="prose">No holdings yet — add what you own on Trading 212 below, and the daily analysis will
+  review each position and suggest hold / add / trim / sell actions.</p>
+  {% endif %}
+</section>
+
+<section class="card">
+  <h2>Add / update a holding</h2>
+  <form method="post" action="/portfolio/add" class="grid-form">
+    <label>Ticker (Yahoo format)
+      <input name="ticker" required placeholder="e.g. AAPL, VUAG.L, SHEL.L" pattern="[A-Za-z0-9.\-=^]{1,12}">
+    </label>
+    <label>Quantity
+      <input name="quantity" type="number" step="any" min="0" required placeholder="e.g. 10 or 0.35">
+    </label>
+    <label>Average buy price <span class="muted">(optional — native currency: USD for US, pence for .L)</span>
+      <input name="avg_price" type="number" step="any" min="0" placeholder="e.g. 182.50">
+    </label>
+    <label>Notes <span class="muted">(optional)</span>
+      <input name="notes" placeholder="e.g. ISA, long-term core">
+    </label>
+    <button class="btn primary" type="submit">Save holding</button>
+  </form>
+  <p class="muted">Tip: London-listed instruments need the <code>.L</code> suffix (e.g. <code>VUAG.L</code>).
+  Adding a ticker that already exists merges the quantities and recomputes the average price.
+  The tool automatically fetches prices for portfolio tickers even if they are outside its scan universe.</p>
+</section>
+
+{% endblock %}

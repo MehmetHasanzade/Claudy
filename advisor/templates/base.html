@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Claudy{% endblock %} — AI Investment Advisor</title>
+  <link rel="stylesheet" href="/static/style.css">
+  {% if state.running %}<meta http-equiv="refresh" content="15">{% endif %}
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">📈 Claudy</div>
+    <nav>
+      <a href="/">Dashboard</a>
+      <a href="/portfolio">Portfolio</a>
+      <a href="/reports">History</a>
+    </nav>
+    <form method="post" action="/analyze" class="analyze-form">
+      <button type="submit" class="btn primary" {% if state.running %}disabled{% endif %}>
+        {% if state.running %}Analysis running…{% else %}Run analysis now{% endif %}
+      </button>
+    </form>
+  </header>
+
+  {% if state.running %}
+  <div class="banner info">⏳ Analysis in progress (started {{ state.started_at }}). This page refreshes automatically; a full run takes a few minutes.</div>
+  {% elif state.last_error %}
+  <div class="banner error">⚠ Last analysis failed: {{ state.last_error }}</div>
+  {% endif %}
+
+  <main>
+    {% block content %}{% endblock %}
+  </main>
+
+  <footer>
+    <p>Claudy scans {{ universe_size }} Trading&nbsp;212-tradeable instruments daily.
+    This tool is for research and education only — it is <strong>not regulated financial advice</strong>.
+    Markets can fall as well as rise; never invest money you cannot afford to lose.</p>
+  </footer>
+</body>
+</html>

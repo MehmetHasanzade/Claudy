@@ -1,0 +1,10 @@
+anthropic>=0.60
+fastapi>=0.115
+uvicorn>=0.30
+jinja2>=3.1
+python-multipart>=0.0.9
+yfinance>=0.2.50
+pandas>=2.0
+numpy>=1.26
+requests>=2.31
+apscheduler>=3.10
